@@ -4,6 +4,16 @@
 
 [**Скачать APK для Meta Quest 3**](https://github.com/xelsing1991-maker/Matrix-MR/releases/download/v0.1.0/Matrix-MR.apk) · [Релиз v0.1.0](https://github.com/xelsing1991-maker/Matrix-MR/releases/tag/v0.1.0)
 
+## Кадры с Meta Quest 3
+
+![Зелёные контуры на руке и предметах в комнате](docs/screenshots/quest-hand-and-objects.jpg)
+
+*Matrix MR подсвечивает руку и предметы на переднем плане.*
+
+![Цифровые символы на полу и зелёные контуры дверей](docs/screenshots/quest-room.jpg)
+
+*Цифровой дождь на полу и контуры дверей. Оба кадра взяты из записи со шлема.*
+
 ## Установка на Quest 3
 
 1. Скачай `Matrix-MR.apk` и подключи Quest 3 к компьютеру по USB.
