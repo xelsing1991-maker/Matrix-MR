@@ -1,0 +1,14 @@
+/Library/
+/Temp/
+/Obj/
+/Builds/
+/Logs/
+/UserSettings/
+/build.log
+/.utmp/
+.vs/
+*.csproj
+*.sln
+*.apk
+*.keystore
+*.jks
