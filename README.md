@@ -73,4 +73,14 @@ Passthrough Camera API передаёт изображение с двух ка�
 
 Сборщик настраивает сцену и URP, затем записывает APK в `Builds/Matrix-MR.apk`. Для уже авторизованного сетевого подключения передай адрес ADB параметром `-Serial`.
 
+### Параметры локальной сборки
+
+[Build.ps1](Scripts/Build.ps1) принимает пути к редактору и Android SDK. Если Unity установлена в другой каталог, передай оба пути явно. Укажи каталог SDK с инструментами Android, а не путь к `adb.exe`.
+
+```powershell
+.\Scripts\Build.ps1 -Unity 'D:\Unity\6000.0.59f2\Editor\Unity.exe' -AndroidSdk 'D:\Android\Sdk'
+```
+
+Скрипт запускает `MatrixBuild.BuildAndroid`. Если сборка остановилась, открой `build.log` в корне проекта. Скрипт проверяет наличие APK, строку `MatrixMR build: Succeeded` и ошибки компиляции шейдеров `MatrixMR/`. Версия редактора записана в [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt), версии XR-пакетов — в [manifest.json](Packages/manifest.json).
+
 **Статус v0.1.0.** APK собран и установлен на Quest 3. Пространственная привязка экспериментальная. Стереосовмещение и целевые 72/90 FPS пока не подтверждены замерами.
