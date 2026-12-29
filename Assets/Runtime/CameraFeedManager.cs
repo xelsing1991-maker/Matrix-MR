@@ -19,31 +19,52 @@ internal sealed class CameraFeedManager
             feed.CameraPosition = (PassthroughCameraAccess.CameraPositionType)i;
             feed.RequestedResolution = new Vector2Int(1024, 768);
             feed.MaxFramerate = 30;
-            node.SetActive(true);
             cameras[i] = feed;
         }
     }
 
-    private bool requested;
+    private bool requested, depthRequested, depthWanted, waitingForCamera, active;
 
-    internal void RequestAccess()
+    internal void RequestAccess(bool wantDepth)
     {
-        if (requested) return;
-        requested = true;
-        if (cameras[0] && !Permission.HasUserAuthorizedPermission(PermissionName))
+        depthWanted = wantDepth;
+        if (waitingForCamera) return;
+        if (!requested && cameras[0] && !Permission.HasUserAuthorizedPermission(PermissionName))
         {
+            requested = waitingForCamera = true;
             var callbacks = new PermissionCallbacks();
-            callbacks.PermissionGranted += _ => RequestDepth();
-            callbacks.PermissionDenied += _ => RequestDepth();
+            callbacks.PermissionGranted += CameraAnswered;
+            callbacks.PermissionDenied += CameraAnswered;
             Permission.RequestUserPermission(PermissionName, callbacks);
         }
         else RequestDepth();
     }
 
-    private static void RequestDepth()
+    private void CameraAnswered(string permission)
     {
-        if (!Permission.HasUserAuthorizedPermission(OVRPermissionsRequester.ScenePermission))
+        waitingForCamera = false;
+        RequestDepth();
+    }
+
+    private void RequestDepth()
+    {
+        if (depthWanted && !depthRequested && !Permission.HasUserAuthorizedPermission(OVRPermissionsRequester.ScenePermission))
+        {
+            depthRequested = true;
             Permission.RequestUserPermission(OVRPermissionsRequester.ScenePermission);
+        }
+    }
+
+    internal void SetEnabled(bool enabled)
+    {
+        if (!cameras[0] || enabled == active) return;
+        if (enabled && !Permission.HasUserAuthorizedPermission(PermissionName)) return;
+        active = enabled;
+        foreach (var feed in cameras)
+        {
+            if (enabled) feed.enabled = true;
+            feed.gameObject.SetActive(enabled);
+        }
     }
 
     internal bool UpdateMaterial(Material material)
@@ -67,7 +88,8 @@ internal sealed class CameraFeedManager
         return true;
     }
 
-    internal string Status => cameras[0] && cameras[0].IsPlaying ? cameras[0].CurrentResolution.ToString() : "нет сигнала";
+    internal string Status => !cameras[0] ? "недоступно" : !active ? "выкл" :
+        cameras[0].IsPlaying && cameras[1].IsPlaying ? cameras[0].CurrentResolution.ToString() : "нет сигнала";
 }
 
 

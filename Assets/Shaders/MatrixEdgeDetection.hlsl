@@ -10,13 +10,13 @@ half Luma(float2 uv, uint eye)
     return dot(rgb, half3(.2126, .7152, .0722));
 }
 
-half2 RgbEdges(float3 surfacePosition, uint eye, float thickness, float threshold, float quality)
+half3 RgbEdges(float3 surfacePosition, uint eye, float thickness, float threshold, float quality)
 {
     float3 p = eye == 0 ? mul(_LeftView, float4(surfacePosition, 1)).xyz : mul(_RightView, float4(surfacePosition, 1)).xyz;
     float4 lens = eye == 0 ? _LeftLens : _RightLens;
     float2 uv = p.xy / max(.01, p.z) * lens.xy + lens.zw;
     float valid = smoothstep(.005, .07, min(min(uv.x, uv.y), 1 - max(uv.x, uv.y))) * step(.01, p.z);
-    float2 d = (eye == 0 ? _LeftPixel.xy : _RightPixel.xy) * lerp(1, 3.5, thickness);
+    float2 d = (eye == 0 ? _LeftPixel.xy : _RightPixel.xy) * lerp(.65, 2.8, thickness);
     half a = Luma(uv - float2(d.x, 0), eye);
     half b = Luma(uv + float2(d.x, 0), eye);
     half c = Luma(uv - float2(0, d.y), eye);
@@ -30,7 +30,9 @@ half2 RgbEdges(float3 surfacePosition, uint eye, float thickness, float threshol
         half se = Luma(uv + float2(d.x, -d.y), eye);
         gradient = (gradient * 2 + half2(ne + se - nw - sw, ne + nw - se - sw)) * .25;
     }
-    half edge = smoothstep(lerp(.13, .012, threshold), lerp(.28, .09, threshold), length(gradient));
-    return half2(edge * valid, (a + b + c + e) * .25) * step(.01, valid);
+    half brightness = sqrt(saturate((a + b + c + e) * .25));
+    half contrast = length(gradient) / (.38 + brightness);
+    half edge = smoothstep(lerp(.19, .016, threshold), lerp(.42, .12, threshold), contrast);
+    return half3(edge * valid, brightness * valid, valid);
 }
 

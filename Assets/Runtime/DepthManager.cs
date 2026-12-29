@@ -12,17 +12,23 @@ internal sealed class DepthManager
     internal DepthManager(GameObject host)
     {
         if (EnvironmentDepthManager.IsSupported)
-            provider = host.AddComponent<EnvironmentDepthManager>();
+        {
+            var node = new GameObject("Room depth");
+            node.transform.SetParent(host.transform, false);
+            node.SetActive(false);
+            provider = node.AddComponent<EnvironmentDepthManager>();
+            provider.OcclusionShadersMode = OcclusionShadersMode.None;
+        }
     }
 
     internal void SetEnabled(bool enabled)
     {
-        if (provider && provider.enabled != enabled) provider.enabled = enabled;
+        if (provider && provider.gameObject.activeSelf != enabled) provider.gameObject.SetActive(enabled);
     }
 
     internal bool UpdateMaterial(Material material)
     {
-        if (!provider || !provider.enabled || !provider.IsDepthAvailable) return false;
+        if (!provider || !provider.isActiveAndEnabled || !provider.IsDepthAvailable) return false;
         Shader.GetGlobalMatrixArray(Reprojection, matrices);
         if (matrices.Count < 2) return false;
         for (var i = 0; i < 2; i++)
